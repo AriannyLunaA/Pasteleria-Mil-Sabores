@@ -1,48 +1,43 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { loginUsuario } from '../services/usuarioService';
 
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  const navigate = useNavigate();
+  const [cargando, setCargando] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
 
-    // Validación estricta de campos
     if (!email.trim() || !password.trim()) {
       setError('Todos los campos son obligatorios.');
       return;
     }
 
-    // === BASE DE DATOS SIMULADA ===
-    // Aquí definimos los usuarios de prueba para la rúbrica
-    const usuariosSimulados = [
-      { email: 'admin@duoc.cl', password: '123456', rol: 'admin', ruta: '/admin' },
-      { email: 'ventas@milsabores.cl', password: '123456', rol: 'vendedor', ruta: '/' }, // O '/vendedor' si tienes esa ruta
-      { email: 'cliente@gmail.com', password: '123456', rol: 'cliente', ruta: '/' }
-    ];
+    try {
+      setCargando(true);
+      const usuarioValido = await loginUsuario(email, password);
 
-    // Buscamos si existe un usuario con ese correo Y esa contraseña
-    const usuarioValido = usuariosSimulados.find(
-      (u) => u.email === email && u.password === password
-    );
-
-    if (usuarioValido) {
-      // Si existe, guardamos su sesión en LocalStorage
-      localStorage.setItem('usuarioActivo', JSON.stringify({ 
-        email: usuarioValido.email, 
-        rol: usuarioValido.rol 
+      localStorage.setItem('usuarioActivo', JSON.stringify({
+        id: usuarioValido.id,
+        nombre: usuarioValido.nombre,
+        email: usuarioValido.email,
+        rol: usuarioValido.rol
       }));
-      
-      // Usamos window.location.href en lugar de navigate para forzar 
-      // que toda la página (incluyendo el Navbar) recargue y lea el nuevo rol.
-      window.location.href = usuarioValido.ruta;
-    } else {
-      // Si no coincide, mostramos error
-      setError('Correo o contraseña incorrectos.');
+
+      if (usuarioValido.rol === 'admin') {
+        window.location.href = '/admin';
+      } else if (usuarioValido.rol === 'vendedor') {
+        window.location.href = '/vendedor';
+      } else {
+        window.location.href = '/';
+      }
+    } catch (err) {
+      setError(err.message || 'Correo o contraseña incorrectos.');
+    } finally {
+      setCargando(false);
     }
   };
 
@@ -77,22 +72,23 @@ const Login = () => {
               id="pass-login" 
               required 
               minLength="4" 
-              maxLength="10"
+              maxLength="20"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
           </div>
           
-          <button type="submit" className="btn btn-dark w-100 fw-bold">Ingresar</button>
+          <button type="submit" className="btn btn-dark w-100 fw-bold" disabled={cargando}>
+            {cargando ? 'Validando...' : 'Ingresar'}
+          </button>
         </form>
         
-        {/* Ayuda visual temporal para facilitar la evaluación del profesor */}
         <div className="mt-4 p-3 bg-white border rounded small text-muted">
-          <p className="fw-bold mb-1 border-bottom pb-1">Cuentas de prueba (Clave: 123456)</p>
+          <p className="fw-bold mb-1 border-bottom pb-1">Cuentas en MySQL (DataLoader)</p>
           <ul className="mb-0 ps-3">
-            <li><strong>Admin:</strong> admin@duoc.cl</li>
-            <li><strong>Vendedor:</strong> ventas@milsabores.cl</li>
-            <li><strong>Cliente:</strong> cliente@gmail.com</li>
+            <li><strong>Admin:</strong> admin@milsabores.cl (Clave: admin123)</li>
+            <li><strong>Vendedor:</strong> vendedor@milsabores.cl (Clave: vendedor123)</li>
+            <li><strong>Cliente:</strong> cliente@milsabores.cl (Clave: cliente123)</li>
           </ul>
         </div>
       </section>

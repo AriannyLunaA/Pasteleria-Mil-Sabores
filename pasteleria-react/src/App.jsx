@@ -1,4 +1,3 @@
-// src/App.jsx
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Catalogo from './views/Catalogo'; 
@@ -35,7 +34,6 @@ function App() {
           <Route path="/registro" element={<Registro />} />
           <Route path="/login" element={<Login />} />
           <Route path="/contacto" element={<Contacto />} />
-          <Route path="/blogs" element={<Blogs />} />
           <Route path="/promociones" element={<Promociones />} />
           <Route path="/checkout" element={<Checkout />} />   
           <Route path="/compra-exitosa" element={<CompraExitosa />} />

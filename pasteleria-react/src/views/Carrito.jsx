@@ -77,7 +77,7 @@ const Carrito = () => {
                     </div>
                   </div>
                   <div className="d-flex align-items-center">
-                    <span className="text-success fw-bold me-4">${producto.precio.toLocaleString('es-CL')}</span>
+                    <span className="text-success fw-bold me-4">${Math.round(producto.precio * 1.19).toLocaleString('es-CL')}</span>
                     <button className="btn btn-sm btn-outline-danger" onClick={() => eliminarDelCarrito(index)}>Eliminar</button>
                   </div>
                 </li>
